@@ -1,6 +1,6 @@
 # Methods
 
-This note spells out exactly what I did for the post so the numbers can be checked line by line.
+This note spells out exactly what I did for the post so anyone can check the numbers line by line.
 
 ## Data source
 
@@ -9,7 +9,7 @@ I used the public `fitzpatrick17k.csv` file from the Fitzpatrick17k repository:
 - Source repo: `https://github.com/mattgroh/fitzpatrick17k`
 - Raw CSV used by the script: `https://raw.githubusercontent.com/mattgroh/fitzpatrick17k/master/fitzpatrick17k.csv`
 
-The script downloads the CSV only if it is not already present at `data/raw/fitzpatrick17k.csv`.
+The script downloads the CSV only if it isn't already present at `data/raw/fitzpatrick17k.csv`.
 
 ## Columns compared
 
@@ -18,11 +18,11 @@ I compared these two columns:
 - `fitzpatrick_scale`
 - `fitzpatrick_centaur`
 
-In the post, I describe these as the public consensus columns associated with the Scale AI and Centaur Labs labeling pipelines. That interpretation follows the dataset repository naming and the accompanying papers, but I still avoid treating either column as a gold standard.
+In the post, I describe these as the public consensus columns associated with the Scale AI and Centaur Labs labeling pipelines. That reading follows the dataset repository naming and the accompanying papers, but I'm not treating either column as a gold standard.
 
 ## Filtering
 
-I ran the main analysis only on rows where both of the compared columns were known.
+I ran the main analysis only on rows where both compared columns were known.
 
 - Unknown labels are encoded as `-1`.
 - Rows were kept only when `fitzpatrick_scale != -1` and `fitzpatrick_centaur != -1`.
@@ -72,4 +72,4 @@ The script writes these files:
 
 ## Scope and limitations
 
-This is not a validation study. I am not claiming one column is correct and the other is wrong. I am only quantifying how much these two public consensus pipelines agree and how much subgroup membership can change when the six-step scale is collapsed into broader fairness buckets.
+This isn't a validation study. I'm not claiming one column is correct and the other is wrong. I'm only quantifying how much these two public consensus pipelines agree and how much subgroup membership can change when the six-step scale is collapsed into broader fairness buckets.

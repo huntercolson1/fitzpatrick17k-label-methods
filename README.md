@@ -2,7 +2,7 @@
 
 This repo contains the calculations, outputs, and figure code I used for my post ["The Fitzpatrick Scale Wasn't Built for This"](https://huntercolson.dev/blog/the-fitzpatrick-scale-wasnt-built-for-this/).
 
-I wanted the post to be inspectable, so this is the reproducible version of the work behind it. The analysis compares the two public consensus columns in `fitzpatrick17k.csv`, `fitzpatrick_scale` and `fitzpatrick_centaur`, and asks how much the apparent subgroup story changes depending on which labeling pipeline you use.
+I wanted the post to be inspectable, so this repo is the reproducible version of the work behind it. The analysis compares the two public consensus columns in `fitzpatrick17k.csv`, `fitzpatrick_scale` and `fitzpatrick_centaur`, and asks how much the subgroup story changes depending on which labeling pipeline you use.
 
 ## What is in here
 
@@ -20,7 +20,7 @@ pip install -r requirements.txt
 python scripts/analyze_fitzpatrick17k.py
 ```
 
-If `data/raw/fitzpatrick17k.csv` is missing, the script downloads it from the public Fitzpatrick17k repository and then writes the outputs locally.
+If `data/raw/fitzpatrick17k.csv` is missing, the script downloads it from the public Fitzpatrick17k repository and writes the outputs locally.
 
 ## Main numbers reproduced here
 
@@ -33,6 +33,6 @@ If `data/raw/fitzpatrick17k.csv` is missing, the script downloads it from the pu
 - Same light / medium / dark bucket under both pipelines: `76.80%`
 - Different bucket under the two pipelines: `23.20%`
 
-## What this repo is not trying to do
+## What this repo isn't trying to do
 
-I am not treating either public column as ground truth, and I am not trying to re-adjudicate the labels. This is a reproducibility repo for a narrow question: how much do the two exposed consensus pipelines agree, and what happens when those six Fitzpatrick categories are collapsed into the broader subgroup buckets fairness papers often report?
+I'm not treating either public column as ground truth, and I'm not trying to re-adjudicate the labels. This repo is for a narrower question: how much do the two exposed consensus pipelines agree, and what happens when those six Fitzpatrick categories get collapsed into the broader subgroup buckets fairness papers often report?
