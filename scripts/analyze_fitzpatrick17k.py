@@ -1,3 +1,10 @@
+"""Reproduce the metrics and figures used in the Fitzpatrick17k blog post.
+
+The script downloads the public annotation CSV if needed, filters to rows where
+both consensus labels are known, computes agreement metrics, writes summary
+tables, and regenerates the SVG figures used in the post.
+"""
+
 from __future__ import annotations
 
 import json
@@ -6,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# Use a non-interactive backend so figure generation works in headless shells.
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
@@ -41,12 +49,14 @@ THEME = {
 
 
 def ensure_directories() -> None:
+    """Create the output directories expected by the analysis pipeline."""
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def ensure_csv() -> Path:
+    """Return the local CSV path, downloading the public file on first run."""
     ensure_directories()
     if not CSV_PATH.exists():
         print(f"Downloading {CSV_URL} -> {CSV_PATH}")
@@ -55,9 +65,11 @@ def ensure_csv() -> Path:
 
 
 def load_comparable_rows() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load the full CSV and the subset where both consensus labels are known."""
     csv_path = ensure_csv()
     full_df = pd.read_csv(csv_path)
     filtered = full_df.loc[
+        # `-1` is the dataset's unknown-label sentinel.
         (full_df["fitzpatrick_scale"] != -1)
         & (full_df["fitzpatrick_centaur"] != -1),
         ["fitzpatrick_scale", "fitzpatrick_centaur"],
@@ -68,6 +80,7 @@ def load_comparable_rows() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def bucket_for_label(value: int) -> str:
+    """Collapse a Fitzpatrick type into the coarse buckets used in the post."""
     if value <= 2:
         return "Light (I-II)"
     if value <= 4:
@@ -76,6 +89,7 @@ def bucket_for_label(value: int) -> str:
 
 
 def build_confusion(filtered: pd.DataFrame) -> pd.DataFrame:
+    """Build a dense 6x6 confusion matrix for the two consensus pipelines."""
     matrix = pd.crosstab(
         filtered["fitzpatrick_scale"],
         filtered["fitzpatrick_centaur"],
@@ -84,11 +98,14 @@ def build_confusion(filtered: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarize(full_df: pd.DataFrame, filtered: pd.DataFrame, matrix: pd.DataFrame) -> dict[str, float | int]:
+    """Compute the summary metrics cited in the post and README."""
     values = matrix.to_numpy(dtype=float)
     total = int(values.sum())
     exact = float(np.trace(values))
     row_idx = np.arange(values.shape[0])
     col_idx = np.arange(values.shape[1])
+    # This gives a 6x6 grid of step distances so near-miss agreement can be
+    # counted without looping cell by cell.
     distance = np.abs(np.subtract.outer(row_idx, col_idx))
     within_one = float(values[distance <= 1].sum())
     within_two = float(values[distance <= 2].sum())
@@ -131,6 +148,7 @@ def summarize(full_df: pd.DataFrame, filtered: pd.DataFrame, matrix: pd.DataFram
 
 
 def write_outputs(filtered: pd.DataFrame, matrix: pd.DataFrame, summary: dict[str, float | int]) -> None:
+    """Write the machine-readable tables and text summaries used by the repo."""
     scale_bucket = filtered["fitzpatrick_scale"].map(bucket_for_label)
     centaur_bucket = filtered["fitzpatrick_centaur"].map(bucket_for_label)
 
@@ -186,6 +204,7 @@ def write_outputs(filtered: pd.DataFrame, matrix: pd.DataFrame, summary: dict[st
 
 
 def setup_fonts() -> None:
+    """Keep figure typography consistent across generated SVGs."""
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -199,6 +218,7 @@ def setup_fonts() -> None:
 
 
 def style_axes(ax: plt.Axes, y_grid: bool = True) -> None:
+    """Apply the shared monochrome styling used across figures."""
     ax.set_facecolor(THEME["panel_bg"])
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -214,11 +234,13 @@ def style_axes(ax: plt.Axes, y_grid: bool = True) -> None:
 
 
 def save_figure(fig: plt.Figure, filename: str) -> None:
+    """Save a figure into the repo's `figures/` directory and close it."""
     fig.savefig(FIGURE_DIR / filename, format="svg", bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
 def make_agreement_metrics(matrix: pd.DataFrame) -> None:
+    """Render the exact / within-one / within-two agreement bar chart."""
     values = matrix.to_numpy(dtype=float)
     total = values.sum()
     distance = np.abs(np.subtract.outer(np.arange(6), np.arange(6)))
@@ -260,6 +282,7 @@ def make_agreement_metrics(matrix: pd.DataFrame) -> None:
 
 
 def make_confusion_matrix(matrix: pd.DataFrame) -> None:
+    """Render the 6x6 confusion matrix comparing the two consensus columns."""
     values = matrix.to_numpy(dtype=float)
     cmap = LinearSegmentedColormap.from_list("mono_heat", [THEME["heat_low"], THEME["heat_high"]])
 
@@ -295,6 +318,7 @@ def make_confusion_matrix(matrix: pd.DataFrame) -> None:
 
 
 def make_bucket_consistency(summary: dict[str, float | int]) -> None:
+    """Render the coarse-bucket stability chart used in the post."""
     values = np.array(
         [summary["same_bucket_pct"], summary["different_bucket_pct"]],
         dtype=float,
@@ -325,6 +349,7 @@ def make_bucket_consistency(summary: dict[str, float | int]) -> None:
 
 
 def make_representation_shift(filtered: pd.DataFrame) -> None:
+    """Render the pipeline-level shift in light / medium / dark composition."""
     scale_bucket = filtered["fitzpatrick_scale"].map(bucket_for_label)
     centaur_bucket = filtered["fitzpatrick_centaur"].map(bucket_for_label)
     total = len(filtered)
@@ -353,6 +378,7 @@ def make_representation_shift(filtered: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    """Run the full analysis pipeline from raw CSV to saved outputs."""
     setup_fonts()
     full_df, filtered = load_comparable_rows()
     matrix = build_confusion(filtered)
