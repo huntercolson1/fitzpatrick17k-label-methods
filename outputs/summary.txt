@@ -1,0 +1,14 @@
+total_rows=16577
+known_rows=15230
+exact_match_count=7293
+exact_match_pct=47.89
+within_one_count=13865
+within_one_pct=91.04
+within_two_count=14993
+within_two_pct=98.44
+unweighted_kappa=0.351
+quadratic_weighted_kappa=0.786
+same_bucket_count=11697
+same_bucket_pct=76.80
+different_bucket_count=3533
+different_bucket_pct=23.20
